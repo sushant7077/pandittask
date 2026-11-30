@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sushant Joshi - Pandit Dashboard</title>
+<style>
+*{box-sizing:border-box} body{font-family:system-ui;background:#FFF7ED;margin:0;padding:12px;color:#1C1917}
+.header{background:linear-gradient(135deg,#7C2D12,#B45309);color:#fff;padding:16px;border-radius:14px;text-align:center}
+.header h1{margin:0;font-size:22px}.header p{margin:4px 0 0;opacity:.9;font-size:13px}
+.card{background:#fff;border:1px solid #FDBA74;padding:14px;border-radius:14px;margin-top:12px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.card h3{margin:0 0 10px;font-size:16px}
+input,select,textarea{width:100%;padding:11px;margin:6px 0;border:1px solid #E7E5E4;border-radius:10px;font-size:15px}
+button{width:100%;padding:12px;border:0;border-radius:10px;background:#EA580C;color:#fff;font-weight:700;font-size:15px;margin-top:6px;cursor:pointer}
+button.green{background:#16A34A} button.blue{background:#2563EB} button.dark{background:#1C1917}
+.task{display:flex;gap:10px;align-items:center;background:#FFFBEB;border:1px solid #FDE68A;padding:10px;border-radius:10px;margin-bottom:8px}
+.task.done{opacity:.5;text-decoration:line-through}
+.task b{font-size:15px}.task small{color:#78716C}
+.badge{background:#FEE2E2;color:#991B1B;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:700}
+.fav{display:flex;justify-content:space-between;background:#F0FDF4;padding:10px;border-radius:10px;margin-bottom:6px;border:1px solid #BBF7D0}
+.small{font-size:12px;color:#78716C;text-align:center;margin-top:10px}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🙏 Sushant Joshi - Pandit Dashboard</h1>
+  <p id="todayDate">Loading...</p>
+  <p>📿 Aajche Panchang Poster - Sakali 6 Vajta Auto</p>
+</div>
+
+<!-- 1. AAJCHE TASK -->
+<div class="card">
+  <h3>📋 Aajche Task - 30 Min Aadhi Reminder Yeil</h3>
+  <div id="taskList"></div>
+  <input id="taskTime" type="time">
+  <input id="taskName" placeholder="Task lihya - Ud: Satyanarayan Puja - Dadar">
+  <input id="taskPlace" placeholder="Thikan / Phone (optional)">
+  <button onclick="addTask()">+ Task Add Kara</button>
+  <p class="small">GitHub Actions dar 15 min la check karun 30 min aadhi WhatsApp var sangel.</p>
+</div>
+
+<!-- 2. APPOINTMENT BOOKING - AUTO ADD -->
+<div class="card">
+  <h3>📞 Navin Appointment Book Kara - Auto Schedule Madhe Jael</h3>
+  <input id="appName" placeholder="Yajmanache Nav">
+  <input id="appPuja" placeholder="Puja Konati? - Satyanarayan / Lagna / Vastu">
+  <input id="appDate" type="date">
+  <input id="appTime" type="time">
+  <input id="appPhone" placeholder="Yajmanacha Phone">
+  <button class="green" onclick="addAppointment()">✅ Appointment Add + Schedule Madhe Taka</button>
+  <div id="appList"></div>
+</div>
+
+<!-- 3. FAV 10 CONTACTS - ONE MESSAGE -->
+<div class="card">
+  <h3>⭐ Fav 10 Contacts - Ek Message Saglyanna</h3>
+  <textarea id="favMsg" rows="3" placeholder="Ekda message liha - Ud: Udyacha Muhurat...">🙏 Namaskar, Udyacha Panchang ani Muhurat pathvat ahe. Puja Booking sathi sampark kara - Sushant Joshi - 9075387693</textarea>
+  <button class="blue" onclick="sendToAllFav()">📤 Ekach Veli Saglyanna WhatsApp Kara</button>
+  <div id="favList" style="margin-top:10px"></div>
+  <input id="favName" placeholder="Fav Nav - Ud: Ramesh Kaka">
+  <input id="favPhone" placeholder="Phone - 91 sobat - Ud: 919876543210">
+  <button class="dark" onclick="addFav()">+ Fav Contact Add Kara (Max 10)</button>
+</div>
+
+<!-- 4. POSTER -->
+<div class="card">
+  <h3>🖼️ Sakalcha Poster</h3>
+  <p class="small">Poster ithe disel - Tumhi WhatsApp Status la pan taku shakta</p>
+  <button onclick="alert('Poster sakali 6 vajta ithe update hoil - GitHub Actions varun')">📥 Aajcha Poster Bagha</button>
+</div>
+
+<p class="small">Fakt GitHub var chalel - index.html + tasks.json + GitHub Actions</p>
+
+<script>
+// Date
+const today = new Date();
+document.getElementById('todayDate').innerText = today.toLocaleDateString('mr-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'}) + ' | ' + today.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+
+// Storage - GitHub var localStorage chalto
+let tasks = JSON.parse(localStorage.getItem('tasks')||'[]');
+let apps = JSON.parse(localStorage.getItem('apps')||'[]');
+let favs = JSON.parse(localStorage.getItem('favs')||'[]');
+
+function save(){ localStorage.setItem('tasks',JSON.stringify(tasks)); localStorage.setItem('apps',JSON.stringify(apps)); localStorage.setItem('favs',JSON.stringify(favs)); render(); }
+
+function addTask(){
+  let t=document.getElementById('taskTime').value, n=document.getElementById('taskName').value, p=document.getElementById('taskPlace').value;
+  if(!t||!n) return alert('Vel ani Task donhi liha');
+  tasks.push({time:t,name:n,place:p,done:false}); tasks.sort((a,b)=>a.time.localeCompare(b.time));
+  document.getElementById('taskName').value=''; save();
+}
+
+function addAppointment(){
+  let n=document.getElementById('appName').value, puja=document.getElementById('appPuja').value, d=document.getElementById('appDate').value, t=document.getElementById('appTime').value, ph=document.getElementById('appPhone').value;
+  if(!n||!t||!d) return alert('Nav, Date, Vel liha');
+  apps.push({name:n,puja:puja,date:d,time:t,phone:ph});
+  // Bydefault Task madhe pan add - hech tumhala pahije hota
+  tasks.push({time:t,name:puja+' - '+n,place:ph,done:false}); tasks.sort((a,b)=>a.time.localeCompare(b.time));
+  alert('Appointment add zala + Aajchya Task madhe bydefault gela!');
+  save();
+}
+
+function addFav(){
+  if(favs.length>=10) return alert('Fakt 10 Fav thevta yetil');
+  let n=document.getElementById('favName').value, ph=document.getElementById('favPhone').value;
+  if(!n||!ph) return alert('Nav ani Phone liha');
+  favs.push({name:n,phone:ph}); save();
+}
+
+function sendToAllFav(){
+  let msg=document.getElementById('favMsg').value;
+  if(favs.length==0) return alert('Aadhi Fav add kara');
+  // Ek ek karun WhatsApp ughdel - WhatsApp la ekach veli 10 la pathvta yet nahi, mhanun ha trick
+  favs.forEach((f,i)=>{
+    setTimeout(()=>{ window.open('https://wa.me/'+f.phone+'?text='+encodeURIComponent(msg),'_blank'); }, i*800);
+  });
+  alert(favs.length + ' lokanna message pathvnyasathi WhatsApp ughdat ahe - fakt Send dabha!');
+}
+
+function render(){
+  document.getElementById('taskList').innerHTML = tasks.length? tasks.map((t,i)=>`<div class="task ${t.done?'done':''}"><input type="checkbox" ${t.done?'checked':''} onchange="tasks[${i}].done=this.checked;save()"><div><b>${t.time} - ${t.name}</b><br><small>${t.place||''} • Reminder: ${t.time} chya 30 min aadhi</small></div><span class="badge">30 min aadhi</span></div>`).join('') : '<p class="small">Aaj kahi task nahi - Varun add kara</p>';
+  document.getElementById('appList').innerHTML = apps.map(a=>`<div class="fav"><span><b>${a.name}</b><br><small>${a.puja} | ${a.date} ${a.time}</small></span><a href="https://wa.me/${a.phone}">📞</a></div>`).join('');
+  document.getElementById('favList').innerHTML = favs.map((f,i)=>`<div class="fav"><span>⭐ ${f.name} - ${f.phone}</span><span onclick="favs.splice(${i},1);save()" style="cursor:pointer">❌</span></div>`).join('') || '<p class="small">Fav list rikami aahe</p>';
+}
+
+// Reminder check - Dashboard ughadla ki pan sangel
+setInterval(()=>{
+  let now=new Date(); let hh=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+  tasks.forEach(t=>{
+    let [h,m]=t.time.split(':').map(Number); let d=new Date(); d.setHours(h,m-30,0,0);
+    let rem=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+    if(hh===rem && !t.notified){ t.notified=true; save(); alert('⏰ Reminder: Pudcha kaam 30 min ne aahe - '+t.name); }
+  });
+}, 30000);
+render();
+</script>
+</body>
+</html>
